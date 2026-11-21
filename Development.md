@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 24 (see `.nvmrc`)
+- Node.js 26 (see `.nvmrc`)
 - npm
 
 ## Local setup
@@ -29,6 +29,7 @@ npm run typecheck
 npm run build
 npm start
 npm test           # Vitest unit tests
+npm run test:e2e   # Playwright end-to-end tests (builds the app first)
 npm run clean      # removes .next, TypeScript caches, etc.
 ```
 
@@ -39,6 +40,29 @@ npm run clean      # removes .next, TypeScript caches, etc.
 - **`npm run ci:full`**: GitHub Actions checks with npm audit high+
 - **Husky**: `pre-commit` (ESLint on staged files), `pre-push` (`npm run ci`), `commit-msg` (commitlint conventional)
 - **Dependabot**: weekly npm and GitHub Actions updates
+
+## End-to-end tests
+
+Playwright tests in `e2e/` cover the critical journeys: admin bootstrap and
+login / logout, adding a card (brand → set → variation cascade, inline brand /
+set creation, serial validation), collection filters and URL state, dashboard
+drill-down, CSV export / import round trip, and CardSight recognition (mocked).
+
+```bash
+npx playwright install chromium   # once, downloads the browser
+npm run test:e2e                  # builds, starts the app on :3100, runs the tests
+E2E_SKIP_BUILD=1 npm run test:e2e # reuse the existing .next build
+npx playwright test e2e/csv.spec.ts --headed   # one file, visible browser
+```
+
+- Each run uses a throwaway SQLite database under `e2e/.tmp/<run id>/`,
+  removed at the end (`E2E_KEEP_DATA=1` keeps it). Your `data/` is never touched.
+- The server runs in production mode with fixed test secrets; the first test
+  creates the admin account through the bootstrap form and the others reuse its
+  session. Seed helpers (`e2e/support/seed.ts`) create references and cards via
+  the API, with a random token in every name so tests stay independent.
+- Assertions read UI strings from `messages/en.json` (`e2e/support/i18n.ts`).
+- Traces, screenshots and the HTML report land in `e2e/.tmp/` on failure.
 
 ## Contribution flow
 

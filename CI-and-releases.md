@@ -5,6 +5,7 @@
 The `.github/workflows/ci.yml` workflow runs on every push and pull request to `main` or `master`:
 
 - `npm ci`, then `npm run ci:full` (Node, ESLint, TypeScript, npm audit high+)
+- `e2e` job in parallel: production build, then Playwright end-to-end tests on Chromium (report uploaded as an artifact on failure)
 - build and push the test Docker image on PRs
 - on **push to `main` only**: **semantic-release** (Git tag `vX.Y.Z`, GitHub Release, `CHANGELOG.md`, `package.json` bump, deploy examples in `docker-compose.yml`), then publish the versioned Docker image from the `release` job
 
